@@ -277,6 +277,16 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(
 ---- WINDOW RULES ----
 ----------------------
 
+-- The screen-share picker (xdph >= 1.5) opens at global 0x0, which is off-screen
+-- when HDMI-A-1 is disconnected and HDMI-A-2 starts at x=2560. Keep it visible.
+hl.window_rule({
+    name  = "share-picker-center",
+    match = { class = "^(hyprland-share-picker)$" },
+
+    float  = true,
+    center = true,
+})
+
 hl.window_rule({
     name  = "dsp-immediate",
     match = { class = "^(steam_app_1366540)$" },
