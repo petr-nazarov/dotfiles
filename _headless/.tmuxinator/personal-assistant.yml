@@ -9,5 +9,28 @@ windows:
       focused_pane: claude
       panes:
         - claude:
-            - clauded
+            - clauded --chrome --remote-control pa-general
+        - term:
+  - tasks:
+      layout: main-vertical
+      focused_pane: claude
+      panes:
+        - claude:
+            - clauded --chrome --remote-control pa-tasks
+        - term:
+  - auto-agent:
+      layout: main-vertical
+      focused_pane: claude
+      panes:
+        - claude:
+            - clauded --chrome --remote-control pa-auto-agent
+        - term:
+            # the auto-agent dispatcher: takes #ready tasks (personal-assistant docs/auto-agent.md)
+            - just auto-agent
+  - chats:
+      layout: main-vertical
+      focused_pane: claude
+      panes:
+        - claude:
+            - clauded --chrome --remote-control pa-chats
         - term:
