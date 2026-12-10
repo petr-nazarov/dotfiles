@@ -1,0 +1,13 @@
+---
+name: Personal Assistant
+root: ~/Projects/Personal/personal-assistant
+startup_window: general
+startup_pane: 1
+windows:
+  - general:
+      layout: main-vertical
+      focused_pane: claude
+      panes:
+        - claude:
+            - clauded
+        - term:

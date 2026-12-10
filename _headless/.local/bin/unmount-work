@@ -1,5 +1,6 @@
 #!/usr/bin/env zsh
 tmuxinator stop frrcode
+tmuxinator stop skylinegale
 tmuxinator stop tadam
 tmuxinator stop tetrisponse
 tmuxinator stop cardbook
