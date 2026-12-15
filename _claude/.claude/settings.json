@@ -80,7 +80,7 @@
       }
     }
   },
-  "tui": "fullscreen",
+  "tui": "default",
   "voice": {
     "enabled": true,
     "mode": "hold"
@@ -89,5 +89,6 @@
   "theme": "dark",
   "editorMode": "vim",
   "remoteControlAtStartup": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "switchModelsOnFlag": true
 }
