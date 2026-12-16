@@ -34,3 +34,10 @@ windows:
         - claude:
             - clauded --chrome --remote-control pa-chats
         - term:
+  - money:
+      layout: main-vertical
+      focused_pane: claude
+      panes:
+        - claude:
+            - clauded --chrome --remote-control pa-money
+        - term:
