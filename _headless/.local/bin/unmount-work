@@ -1,10 +1,53 @@
 #!/usr/bin/env zsh
-tmuxinator stop frrcode
-tmuxinator stop skylinegale
-tmuxinator stop tadam
-tmuxinator stop tetrisponse
-tmuxinator stop cardbook
-tmuxinator stop personal 
-tmuxinator stop tlv-agency
-fusermount -uz ~/Projects/FrrCode
+# End the work day: close the vault projects' tmux sessions, unmount the FrrCode
+# vault, stop every gocryptfs serving it and take Tailscale down.
+vault=~/Projects/FrrCode
+cipher=~/.vault/frrcode-encrypted
+
+for project in frrcode skylinegale tetrisponse cardbook personal tlv-agency; do
+	tmuxinator stop $project
+done
+
+# A running container keeps its own copy of every mount it was started with. Left
+# running, its vault folders die with the unmount below and stay dead after the
+# next mount-work ("transport endpoint is not connected"). Stop every container
+# with a bind mount, or a volume bound to a folder, inside the vault; the next
+# devshell starts it again with fresh mounts.
+if docker info >/dev/null 2>&1; then
+	vault_volumes=$(docker volume ls -q | xargs -r docker volume inspect |
+		jq -c --arg v "$vault/" '[.[] | select((.Options.device // "") | startswith($v)) | .Name]')
+	containers=($(docker ps -q | xargs -r docker inspect |
+		jq -r --arg v "$vault/" --argjson vols "${vault_volumes:-[]}" '.[]
+			| select(any(.Mounts[]; (.Source | startswith($v)) or (.Name as $n | $vols | index($n))))
+			| .Id'))
+	(( $#containers )) && docker stop $containers >/dev/null
+fi
+
+fusermount -uz $vault
+
+# The lazy unmount only detaches the folder: gocryptfs keeps serving the vault to
+# anything still inside it (a tmux server or shell started there, a devcontainer's
+# bind-mounted home), and the vault stays readable through those. Stop every
+# gocryptfs for this vault, however many mounts are left from earlier days.
+# Only after the unmount above: on SIGTERM gocryptfs unmounts whatever is mounted
+# at $vault, which would be a newer mount of the vault if one were there.
+gocryptfs_pids() { pgrep -x gocryptfs | while read pid; do
+	[[ "$(tr '\0' ' ' </proc/$pid/cmdline 2>/dev/null)" == *" $cipher "* ]] && print $pid
+done }
+pids=($(gocryptfs_pids))
+if (( $#pids )); then
+	kill $pids
+	for _ in {1..50}; do
+		pids=($(gocryptfs_pids))
+		(( $#pids )) || break
+		sleep 0.1
+	done
+	(( $#pids )) && kill -KILL $pids
+fi
+pids=($(gocryptfs_pids))
+if (( $#pids )); then
+	print -u2 "unmount-work: gocryptfs still running: $pids"
+	notify-send -u critical "unmount-work" "gocryptfs still running ($pids), the vault is not locked"
+fi
+
 sudo tailscale down
