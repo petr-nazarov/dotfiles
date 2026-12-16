@@ -17,10 +17,27 @@ if ! mount-work; then
 	exit 1
 fi
 
+# The tmux server keeps the folder it was started in. Started by a vault project,
+# it is left in a dead folder once unmount-work lazily unmounts the vault, and
+# from then on tmux ignores -c and opens every new pane there. So start it from
+# home, holding it up with a session of its own until the projects are in.
+cd "$HOME"
+holder=
+if ! tmux list-sessions >/dev/null 2>&1; then
+	holder=start-day
+	tmux new-session -d -s "$holder"
+fi
+server=$(tmux display-message -p '#{pid}')
+if [ ! -d "$(readlink "/proc/$server/cwd")" ]; then
+	notify-send -u critical "start-day" "The tmux server is in an unmounted folder, so new panes won't open in their projects. Kill the tmux server (power menu) and start the day again."
+	exit 1
+fi
+
 # A broken project config shouldn't stop the rest of the day from starting.
-for project in skylinegale tadam tetrisponse cardbook tlv-agency frrcode personal personal-assistant infrastructure notes dotfiles secrets; do
+for project in skylinegale tetrisponse cardbook tlv-agency frrcode personal personal-assistant infrastructure notes dotfiles secrets; do
 	tmuxinator start "$project" --no-attach || echo "start-day: tmuxinator $project failed" >&2
 done
+[ -z "$holder" ] || tmux kill-session -t "$holder"
 
 addresses() {
 	hyprctl clients -j | jq -r --arg class "$1" '.[] | select(.class == $class) | .address'
