@@ -88,7 +88,7 @@ Do not clone or check out the branch or run its tests to review; read through `g
 <the comment, written to go under the user's name>
 ```
 
-approve · reject · edit · table
+approve · reject · edit · table · take
 ````
 
 *What to note* is checked, in this order; leave a line out when there is nothing to say:
@@ -141,13 +141,14 @@ decided ("this also approves number 34, which you have not looked at yet").
 | the user says | do |
 |---|---|
 | `approve`, nothing undecided inside it | post the approval with the comment, merge, confirm it merged |
-| `approve`, it contains an open pull request the user has not decided on | post nothing yet. Say in one line that merging also puts [#<inner>](<url>) into main with no review of its own, and show the choice line as `approve both · #<inner> first · reject · edit · table` |
+| `approve`, it contains an open pull request the user has not decided on | post nothing yet. Say in one line that merging also puts [#<inner>](<url>) into main with no review of its own, and show the choice line as `approve both · #<inner> first · reject · edit · table · take` |
 | `approve both` | post the approval with the comment, merge, confirm it merged |
 | `reject` | post the comment as a request for changes; do not close |
 | the opposite of what was drafted | draft that comment, show it, wait for the word again |
 | `edit` + what | change the draft, show it, wait |
 | `#<inner> first` | this skill on the inner one, from step 1; then this one again, looked at fresh |
 | `table` | do nothing on GitHub. From /daily: mark tabled, back to daily. Standalone: stop |
+| `take` | do nothing on GitHub. From /daily: back to daily, which takes it into work. Standalone: run `~/.claude/skills/work-on/SKILL.md` for it, handing it what this review found |
 | a question | answer it, show the choice line again |
 
 Anything else — "looks good", "love it", "ok", "ship it", "merge it", "go", "lgtm", "yes",

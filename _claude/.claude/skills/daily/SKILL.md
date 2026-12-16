@@ -25,7 +25,13 @@ about a draft. The words that act are in `pr` for pull requests and in the table
 2. Read `~/.claude/skills/dumbdown/SKILL.md` and `~/.claude/skills/pr/SKILL.md` (every pull
    request point goes through it). Every explanation to the user follows dumbdown's rules at
    the first level (plain words, no acronyms, no analogies).
-3. State file: `~/.claude/daily/<client>-<YYYY-MM-DD>.md` (today, `date +%F`).
+3. Read `~/.claude/skills/work-on/SKILL.md`: a point the user takes into work (`take`) goes
+   through it, and so does a sent reply that promises work.
+4. Commitments: `commitments.md` in the client's work folder (`~/.claude/work/<client>/` in a
+   devcontainer, `~/Sync/Work/<client>/` on the machine, as `work-on` says). For each row that
+   is not `done` or `dropped`, read its `task.md` and copy its `state` into the row. No file:
+   there are none yet.
+5. State file: `~/.claude/daily/<client>-<YYYY-MM-DD>.md` (today, `date +%F`).
    - It exists: this is a resume. Read it, re-check each open point is still open, continue
      where it stopped. Do not collect again unless the user says `start`.
    - It does not: the window starts at the `closed:` time of the newest earlier state file for
@@ -113,7 +119,20 @@ Write the state file, then show one overview, short enough to read in a minute:
 **For information** (nothing to do): <updates, drafts, cards that moved — two lines at most>
 
 **How they connect:** <two or three sentences: what depends on what, and the order I suggest>
+
+**Taken into work** (your own commitments, not points)
+- <task> — <promised to whom> · by <date> · <state> · <last line under Done or Left> — `claude attach <session>`
+  (no session: "no session yet — `/work-on <task>` starts one")
+  <late ones first, marked **late**: past their `by` date and not done>
 ```
+
+Leave *Taken into work* out when there are no open commitments. A commitment is not a point
+and not in the count; when a point in this round is about a task already taken into work
+(the asker writes again, its pull request arrives), say so on the point and give the session
+name. A thread whose only debt is a promise already on the list (the user's own "I'll look at
+it tomorrow") is not a point: it shows under *Taken into work*. `take` on a point about a task
+already on the list hands `work-on` that task's name, so it updates the task instead of adding
+one.
 
 Every pull request, issue and message is a clickable link. Then go straight to the first
 point; do not wait to be asked.
@@ -126,8 +145,9 @@ point; do not wait to be asked.
 prs: <done>/<total> · msgs: <done>/<total>
 ```
 
-Done = approved and merged, rejected, sent, or skipped. A tabled point is not done; while any
-are tabled add ` · tabled: <n>`. Update the state file after every point.
+Done = approved and merged, rejected, sent, skipped, or taken into work. A tabled point is not
+done; while any are tabled add ` · tabled: <n>`. While any were taken into work in this round,
+add ` · taken: <n>`. Update the state file after every point.
 
 ### A pull request
 
@@ -136,10 +156,10 @@ Follow `~/.claude/skills/pr/SKILL.md`, all of it, for this one pull request. Han
 - the count line, which goes on top of what it shows;
 - what step 2 found: pull requests inside this one, its twin in another repository, its board
   card, and the messages about it (each with its link), so it does not search for them again;
-- that a `table` comes back here.
+- that a `table` or a `take` comes back here.
 
 Then record its outcome in the state file: `merged`, `approved-not-merged`, `rejected`,
-`tabled`, or `open` when the user moved on without a word. After a merge, the pull requests
+`tabled`, `taken`, or `open` when the user moved on without a word. After a merge, the pull requests
 that contained this one have changed: `pr` looks at them again when their turn comes.
 
 ### A message
@@ -162,7 +182,7 @@ prs: 4/4 · msgs: 1/3
 <the message, in the user's voice>
 ```
 
-send · edit · table · skip
+send · edit · table · skip · take
 ````
 
 The reply sounds like the user: short, direct, the language of the thread. To a non-technical
@@ -177,6 +197,25 @@ code", "I read the whole thread", "I checked" — the assistant did that, not th
 | `edit` + what | change the draft, show it, wait |
 | `table` | mark tabled, next point |
 | `skip` | no reply needed; mark done, next point |
+| `take` | take it into work, below |
+
+After a `send`, read the reply as sent: when it promises work that is not already on the list
+(the reply after a `take` is about a task that is) ("I'll look at it tomorrow", "I'll
+send it tonight"), run `work-on`'s *A promise only* for it, so the promise is on the list. Say so
+in one line.
+
+### Taking a point into work
+
+`take` (at a pull request or a message) means the point needs real work that would hold up the
+round. Run `~/.claude/skills/work-on/SKILL.md`'s *Start* for it, and hand it: the client, the
+point's link, who asked and where, and what this round found about it (the facts and links of
+*What I found*, or of the pull request's review), so it writes `task.md` from that and does not
+research again. `take` + words: the words say what the task is or by when.
+
+`work-on` starts the session and gives back its name, and the draft "I'm on it" reply when
+someone asked. Show the session line, and the draft with `send · edit · skip`; it goes out only
+on `send`, like every reply. Then mark the point `taken`, with the session name in its note,
+and go to the next point.
 
 ## 5. Tabled, then close
 
@@ -185,8 +224,10 @@ tabled, each shown in full again with its `(tabled)` mark and re-checked first. 
 second time leaves it for tomorrow: it stays in the state file and is the first thing in the
 next day's overview.
 
-Close with a few lines: merged (links), rejected (links), sent (links), left for tomorrow, and
-anything now waiting on a person other than the user. Write the closing time into the state
+Close with a few lines: merged (links), rejected (links), sent (links), taken into work (with
+each `claude attach <session>` line, or "no session yet"), left for tomorrow, and anything now waiting on a person
+other than the user. Then the commitments that are still open, read fresh from each `task.md`
+(state, last update), late ones first: what the user has promised and not yet delivered. Write the closing time into the state
 file; the next run's window starts there.
 
 ## State file
@@ -201,6 +242,7 @@ closed: <time, when the round ends>
 | 1 | pr   | Zero data retention | <url> | merged | inside 2 | approved 09:14 |
 | 2 | pr   | Read-only sending list | <url> | tabled | contains 1 | waits for a signature decision |
 | 3 | msg  | Reut, direct message | <url> | sent | about 2 | |
+| 4 | msg  | Dana, #the-sabreses-team | <url> | taken | | session tetrisponse-export-limits |
 
 for information: <the overview's updates, as links>
 ```
@@ -209,12 +251,14 @@ Rows are in the order of step 2, so a resume continues down the table without wo
 order out again.
 
 States: `open`, `merged`, `approved-not-merged`, `rejected`, `sent`, `skipped`, `tabled`,
-`tomorrow`. Who and where plus the link, never the text or subject of a message or anything a
+`taken`, `tomorrow`. Who and where plus the link, never the text or subject of a message or anything a
 client wrote.
 
 ## Mistakes to avoid
 
 - Counting updates as points, so the total is inflated and the round never ends.
+- Counting open commitments as points. They are shown, not worked through, in the round.
+- Taking a point into work on your own because it looks big. Only the user's `take` does.
 - Posting because the user reacted warmly to a draft. Only the words in the tables send.
 - Moving a board card or running a board command to tidy up. Some post to a channel
   (`clients.md` says which); tell the user and let them decide.
