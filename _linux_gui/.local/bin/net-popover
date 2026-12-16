@@ -133,6 +133,7 @@ POWER_ACTIONS = [  # key, glyph, title, command, needs a confirming second click
     ("start-day", "\U000f059c", "Start Day", [os.path.join(BIN, "start-day")], False),
     ("lock", "\U000f033e", "Lock", ["hyprlock"], False),
     ("suspend", "\U000f04b2", "Suspend", ["sh", "-c", "hyprlock & sleep 1 && systemctl suspend"], False),
+    ("tmux", "\U000f018d", "Kill tmux Server", ["tmux", "kill-server"], True),
     ("logout", "\U000f0343", "Log Out", ["uwsm", "stop"], True),
     ("reboot", "\U000f0709", "Restart", ["systemctl", "reboot"], True),
     ("uefi", "\U000f061a", "Restart to UEFI", ["systemctl", "reboot", "--firmware-setup"], True),

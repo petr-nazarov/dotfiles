@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-SELECTION="$(printf "0 - Start day\n1 - Lock\n2 - Suspend\n3 - Log out\n4 - Reboot\n5 - Reboot to UEFI\n6 - Hard reboot\n7 - Shutdown\n8 - Toggle sleep\n9 - Network restart\n10 - Screen share restart" | tofi --prompt-text "Power Menu: ")"
+SELECTION="$(printf "0 - Start day\n1 - Lock\n2 - Suspend\n3 - Log out\n4 - Reboot\n5 - Reboot to UEFI\n6 - Hard reboot\n7 - Shutdown\n8 - Toggle sleep\n9 - Network restart\n10 - Screen share restart\n11 - Kill tmux server" | tofi --prompt-text "Power Menu: ")"
 
 case $SELECTION in
 *"Start day")
@@ -36,5 +36,8 @@ case $SELECTION in
 	;;
 *"Screen share restart")
 	systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal
+	;;
+*"Kill tmux server")
+	tmux kill-server
 	;;
 esac
